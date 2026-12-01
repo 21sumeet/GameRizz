@@ -3,9 +3,11 @@ import Link from "next/link";
 import { buttonClassNames } from "@/components/ui/button";
 import { APP_NAME } from "@/config/constants";
 
+const ROUTE_LINKS = [
+  {href:"/" , label : "Checker"},
+  {href: "/recommend", label: "Recommender"},
+] as const
 const SECTION_LINKS = [
-  { href: "#checker", label: "Checker" },
-  { href: "#recommender", label: "Recommender" },
   { href: "#how-it-works", label: "How it works" },
   { href: "#catalog", label: "Catalog" },
 ] as const;
@@ -23,6 +25,11 @@ export function MarketingNav() {
         </Link>
 
         <nav className="hidden items-center gap-7 text-sm text-muted md:flex">
+          {ROUTE_LINKS.map(({href, label})=>(
+            <Link key={href} href={href} className="transition hover:text-primary">
+              {label}
+            </Link>
+          ))}
           {SECTION_LINKS.map(({ href, label }) => (
             <a key={href} href={href} className="transition hover:text-primary">
               {label}
