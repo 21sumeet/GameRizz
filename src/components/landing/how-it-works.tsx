@@ -29,7 +29,7 @@ const STEPS = [
 
 export function HowItWorks() {
   return (
-    <section className="border-y border-border">
+    <section id="how-it-works" className="scroll-mt-20 border-y border-border">
       <div className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
         <SectionHeading
           index="02"

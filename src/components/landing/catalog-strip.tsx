@@ -8,7 +8,7 @@ export function CatalogStrip({
   total: number;
 }) {
   return (
-    <section id="catalog" className="mx-auto w-full max-w-6xl px-4 py-20 sm:px-6">
+    <section id="catalog" className="mx-auto w-full max-w-6xl scroll-mt-20 px-4 py-20 sm:px-6">
       <SectionHeading
         index="03"
         label="Catalog"
