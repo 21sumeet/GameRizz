@@ -3,10 +3,12 @@ import { CHECKER_PROMPT, SYSTEM_PROMPT } from "@/features/chat/persona";
 import { hasAnySpec, parseQuery , resolveContext} from "@/features/chat/spec-parser";
 import { askForSpecs, noGameReply, specsUnavailableReply } from "@/features/chat/replies";
 import { compareRequirements, formatVerdict, toneOf } from "@/features/checker/compare";
-import type { VerdictTone } from "@/features/checker/compare";import { findGameOnSteam } from "@/features/checker/requirements/from-steam";
-import type { ChatRequest, ChatResponse, ChatHistory } from "@/features/chat/types";
+import type { VerdictTone } from "@/features/checker/compare";
+import { findGameOnSteam } from "@/features/checker/requirements/from-steam";
+import { chatRequestSchema, parseHistory } from "@/features/chat/schemas";
+import type { ChatResponse, ChatHistory } from "@/features/chat/types";
 import type { CheckableGame } from "@/types/game";
-import {CHAT_HISTORY_LIMIT,  MAX_INPUT_CHARS } from "@/config/constants";
+import { validationError } from "@/lib/api/validation";
 
 /** A reply plus the code-decided colour it should get in the UI. */
 interface ChatReply {
@@ -15,22 +17,14 @@ interface ChatReply {
 }
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as ChatRequest | null;
-  const message = typeof body?.message === "string" ? body.message.trim() : "";
+  const body = chatRequestSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!body.success) return validationError(body.error);
 
-  if (!message) {
-    return Response.json({ error: "message is required" }, { status: 400 });
-  }
+  const { message } = body.data;
+  const history = parseHistory(body.data.history);
 
-  // Guard before the api call: checking the max input from user length..
-  if (message.length > MAX_INPUT_CHARS) {
-    return Response.json(
-      { error: `message is too long (max ${MAX_INPUT_CHARS} characters)` },
-      { status: 413 },
-    );
-  } 
-
-  const history = readHistory(body);
   try {
     const {reply, tone} = await buildReply(message , history);
     return Response.json({ reply, tone } satisfies ChatResponse);
@@ -143,24 +137,4 @@ async function buildReply(message: string, history: ChatHistory[] = [],): Promis
     ]),
     tone,
   };
-}
-
-/**
-// Ignore invalid messages, keep only the latest turns, and limit message length.
-// History comes from the browser, so validate it before using it.
- */
-function readHistory(body: ChatRequest | null): ChatHistory[] {
-  if (!Array.isArray(body?.history)) return [];
-
-  return body.history
-    .filter(
-      (turn): turn is ChatHistory =>
-        (turn?.role === "user" || turn?.role === "assistant") &&
-        typeof turn?.content === "string",
-    )
-    .slice(-CHAT_HISTORY_LIMIT)
-    .map((turn) => ({
-      role: turn.role,
-      content: turn.content.slice(0, MAX_INPUT_CHARS),
-    }));
 }

@@ -1,4 +1,5 @@
 import type { Game } from "@/types/game";
+export type { RecommendRequest } from "./schemas";
 
 /** One recommended game plus the similarity score that ranked it. */
 export interface Recommendation {
@@ -9,10 +10,10 @@ export interface Recommendation {
   why: string | null;
 }
 
-/** Wire format for POST /api/recommend. */
-export interface RecommendRequest {
-  text: string;
-}
+// /** Wire format for POST /api/recommend. */
+// export interface RecommendRequest {
+//   text: string;
+// }
 
 export interface RecommendResponse {
   recommendations: Recommendation[];

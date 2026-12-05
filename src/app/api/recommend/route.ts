@@ -1,25 +1,16 @@
 import { recommendGames } from "@/features/recommender/service";
-import { MAX_INPUT_CHARS } from "@/config/constants";
-import type {
-  RecommendRequest,
-  RecommendResponse,
-} from "@/features/recommender/types";
+import { recommendRequestSchema } from "@/features/recommender/schemas";
+import { validationError } from "@/lib/api/validation";
+import type { RecommendResponse } from "@/features/recommender/types";
 
 export async function POST(request: Request) {
-  const body = (await request.json().catch(() => null)) as RecommendRequest | null;
-  const text = typeof body?.text === "string" ? body.text.trim() : "";
+  const body = recommendRequestSchema.safeParse(
+    await request.json().catch(() => null),
+  );
+  if (!body.success) return validationError(body.error);
 
-  if (!text) {
-    return Response.json({ error: "text is required" }, { status: 400 });
-  }
-
-  // Guard before the embedding call: checking the max input from user length.
-  if(text.length > MAX_INPUT_CHARS){
-     return Response.json(
-      { error: `text is too long (max ${MAX_INPUT_CHARS} characters)` },
-      { status: 413 },
-    );
-  }
+  // Already trimmed and length-checked by the schema.
+  const text = body.data.text;
 
   try {
     const recommendations = await recommendGames(text);
