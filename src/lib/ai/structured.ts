@@ -1,5 +1,7 @@
+import { z } from "zod";
+
 import { chatComplete } from "@/lib/ai/client";
-import type { GameSpecBlock, GameRequirements } from "@/types/game";
+import type { GameRequirements } from "@/types/game";
 
 /**
  * 1. work out which game a message is about, so we can search Steam
@@ -22,6 +24,27 @@ ramGB and storageGB must be plain numbers of gigabytes: 16, not "16 GB".
 If storage is given in MB, convert it to GB (512 MB is 0.5).
 Leave CPU or GPU as "" when the text does not name one. Never guess a part.`;
 
+/** A game title we can search Steam for. */
+const gameNameSchema = z.string().trim().min(1).max(80);
+
+/**
+ * One CPU/GPU/RAM/Storage block.
+ * cpu/gpu must be real text; ram/storage must be positive numbers.
+ * Number() conversion is kept because models sometimes quote a number.
+ */
+const specBlockSchema = z.object({
+  cpu: z.string().trim().min(1),
+  gpu: z.string().trim().min(1),
+  ramGB: z.coerce.number().positive(),
+  storageGB: z.coerce.number().positive(),
+});
+
+/** The whole reply. A broken "recommended" block falls back to null, as before. */
+const specsReplySchema = z.object({
+  minimum: specBlockSchema,
+  recommended: specBlockSchema.nullable().catch(null),
+});
+
 /** What the user is asking about, or null when no game is named. */
 export async function extractGameName(message: string): Promise<string | null> {
   const raw = await chatComplete([
@@ -29,14 +52,15 @@ export async function extractGameName(message: string): Promise<string | null> {
     { role: "user", content: message },
   ]);
 
-  const name = raw
+  const cleaned = raw
     .replace(/[\r\n]+/g, " ")
     .replace(/^["'`]+|["'`.]+$/g, "")
     .trim();
 
-  if (name.length === 0 || name.length > 80) return null;
-  if (name.toUpperCase() === "NONE") return null;
-  return name;
+  if (cleaned.toUpperCase() === "NONE") return null;
+
+  const name = gameNameSchema.safeParse(cleaned);
+  return name.success ? name.data : null;
 }
 
 /** Steam settings, cleaned up. Returns null when the text could not be read. */
@@ -52,47 +76,25 @@ export async function extractSpecs(
     },
   ]);
 
+  // The reply may arrive wrapped in prose or code fences — pull out the JSON.
   const parsed = readJsonObject(raw);
   if (!parsed) return null;
 
-  const minimum = toSpecBlock(parsed.minimum);
-  if (!minimum) return null;
+  const result = specsReplySchema.safeParse(parsed);
+  if (!result.success) return null;
 
-  const recommended = parsed.recommended ? toSpecBlock(parsed.recommended) : null;
-  return { minimum, recommended };
+  return result.data;
 }
 
 /** Models like to wrap JSON in prose or fences. Find the object inside. */
-function readJsonObject(raw: string): Record<string, unknown> | null {
+function readJsonObject(raw: string): unknown {
   const start = raw.indexOf("{");
   const end = raw.lastIndexOf("}");
   if (start === -1 || end <= start) return null;
 
   try {
-    const value: unknown = JSON.parse(raw.slice(start, end + 1));
-    if (typeof value !== "object" || value === null) return null;
-    return value as Record<string, unknown>;
+    return JSON.parse(raw.slice(start, end + 1));
   } catch {
     return null;
   }
-}
-
-/**
- * Nothing is trusted until it is checked here. CPU and GPU are what the
- * comparison is built on, so a block without them is not usable.
- */
-function toSpecBlock(value: unknown): GameSpecBlock | null {
-  if (typeof value !== "object" || value === null) return null;
-
-  const block = value as Record<string, unknown>;
-  const cpu = typeof block.cpu === "string" ? block.cpu.trim() : "";
-  const gpu = typeof block.gpu === "string" ? block.gpu.trim() : "";
-  const ramGB = Number(block.ramGB);
-  const storageGB = Number(block.storageGB);
-
-  if (cpu.length === 0 || gpu.length === 0) return null;
-  if (!Number.isFinite(ramGB) || ramGB <= 0) return null;
-  if (!Number.isFinite(storageGB) || storageGB <= 0) return null;
-
-  return { cpu, gpu, ramGB, storageGB };
 }
