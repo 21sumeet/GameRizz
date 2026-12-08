@@ -390,13 +390,38 @@ Work **one phase at a time**, confirming with the owner before moving on.
 
 ## 13. Open Items Checklist
 
-- [ ] Owner confirms TypeScript (currently assumed)
-- [ ] Owner confirms the black shade: `#000000` or a softer `#0a0a0a`
-- [x] Owner provides a Groq API key and adds it to `.env`
-- [ ] Choose an embeddings source for Phase 1 (Groq has no embeddings endpoint)
-- [ ] Choose the benchmark data source and the first list of ~40 GPUs and ~30 CPUs
-- [ ] Curate the initial 50 to 100 games list
+- [x] TypeScript is used throughout the application.
+- [ ] Owner confirms the black shade: `#000000` or a softer `#0a0a0a`.
+- [x] Owner provides a Groq API key and adds it to `.env`.
+- [x] Google is used for embeddings; the model and endpoint are configured through environment variables.
+- [ ] Decide whether the hardware checker should keep its current CPU/GPU tier lists or move to the benchmark-score approach described in Phase 2. Do not build both until this is decided.
+- [x] The game catalogue currently contains 79 games, within the planned range of 50 to 100.
 
 ## 14. Out of Scope (for now)
 
 Console games, user accounts and authentication, saved history, payments, mobile app, multiplayer or social features, price tracking, real-time FPS prediction, light mode, and any database. These may come after Phase 3.
+
+## 15. What Is Actually Left
+
+This section reflects the code that exists today, not just the original plan above.
+
+### Already working
+
+- The game recommender is implemented: it reads the game catalogue, compares game descriptions with the user's request, and shows recommendations in the app.
+- The chat can check a PC against games in the catalogue and can look up other games on Steam.
+- Zod checks the API request bodies and the structured system requirements returned by the AI.
+- The catalogue has 60 games, which is inside the planned 50–100 range.
+
+### Next work
+
+1. **Choose the hardware-data approach.** The original plan says to use benchmark scores, but the current checker uses CPU/GPU tier lists. Decide whether the tier-list approach is enough for this version or whether to replace it with benchmark scores. The checker already works, so this is a product/accuracy decision, not a missing recommender feature.
+2. **Save games discovered through Steam (later Phase 2.5 work).** Today, Steam results can be used for a check, but they are not added to the catalogue or recommendation embeddings. If we want those games to be remembered and recommended later, we need a safe way to save them and create their embeddings.
+3. **Plan the database move for later.** The current app uses JSON files. Moving to Postgres with pgvector is Phase 3 work; it is not needed to finish the current recommender or checker.
+
+### Optional safety improvement
+
+- Validate the game-catalogue and embeddings JSON files with Zod when loading them. This would catch a damaged or incorrectly edited data file sooner. It is useful cleanup, but it is not a missing user-facing feature.
+
+### About making the app faster
+
+The roadmap does not currently define a speed goal or a list of speed tasks. Before changing code for speed, measure which part is slow (AI call, Steam lookup, embeddings, or page loading), then improve that specific part. Do not treat the unfinished roadmap items above as speed fixes; they are separate feature or data decisions.
