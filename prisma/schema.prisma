@@ -1,0 +1,39 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Game {
+  id              String  @id
+  name            String
+  steamAppId      Int?    @unique
+  releaseYear     Int
+  developer       String
+  publisher       String
+  genres          String[]
+  tags            String[]
+  modes           String[]
+  description     String
+  rating          Float
+  popular         Boolean
+  playableOn      String
+  recommendedTier String?
+  requiresSSD     Boolean
+  requirements    Json
+  source          String
+  specsVerified   Boolean
+}
+
+model HardwareTier {
+  id    Int    @id @default(autoincrement())
+  field String
+  name  String
+  tier  Int
+
+  @@unique([field, name])
+  @@index([field])
+}

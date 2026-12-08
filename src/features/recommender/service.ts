@@ -53,18 +53,18 @@ export async function recommendGames(
   // keys like "civ" mean "I like civ games" excludes Civilization VI — intended.
   // We keep the Game objects, not just the ids, so the same lookup can explain
   // why each result matches.
-  const likedGames = getGamesRepository().findAllInText(query);
+  const gamesRepository = getGamesRepository();
+  const [likedGames, games] = await Promise.all([
+    gamesRepository.findAllInText(query),
+    gamesRepository.getAll(),
+  ]);
   const named = new Set(likedGames.map((game) => game.id));
   const filtered = candidates.filter((item) => !named.has(item.id));
 
   const hits = topN(queryVector, filtered, limit);
 
   // topN returns ids only, so look each up in the catalog.
-  const byId = new Map(
-    getGamesRepository()
-      .getAll()
-      .map((game) => [game.id, game]),
-  );
+  const byId = new Map(games.map((game) => [game.id, game]));
 
   const recommendations: Recommendation[] = [];
   for (const hit of hits) {

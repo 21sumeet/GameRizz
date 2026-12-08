@@ -16,7 +16,7 @@ export interface GameRequirements {
 export interface Game {
   id: string;
   name: string;
-  steamAppId: number;
+  steamAppId: number | null;
   releaseYear: number;
   developer: string;
   publisher: string;
@@ -27,7 +27,7 @@ export interface Game {
   rating: number;
   popular: boolean;
   playableOn: string;
-  recommendedTier: string;
+  recommendedTier: string | null;
   requiresSSD: boolean;
   requirements: GameRequirements;
   source: string;

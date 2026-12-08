@@ -180,8 +180,8 @@ function extractStorage(text: string): Span | null {
  * Order matters — the GPU span is consumed first so its "6GB" is never read
  * as system RAM.
  */
-export function parseQuery(message: string): ParsedQuery {
-  const game = getGamesRepository().findFirstInText(message);
+export async function parseQuery(message: string): Promise<ParsedQuery> {
+  const game = await getGamesRepository().findFirstInText(message);
   const specs: UserPcSpecs = {};
 
   let work = message;
@@ -235,12 +235,12 @@ export interface ChatContext {
 
 // Reuses details from previous messages. New details override old ones,
 // while previously provided details are kept if not mentioned again.
-export function resolveContext(history: string[]): ChatContext {
+export async function resolveContext(history: string[]): Promise<ChatContext> {
   let game: Game | null = null;
   const specs: UserPcSpecs = {};
 
   for (const turn of history) {
-    const parsed = parseQuery(turn);
+    const parsed = await parseQuery(turn);
     if (parsed.game) game = parsed.game;
     Object.assign(specs, parsed.specs);
   }

@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { Suspense } from "react";
 
 import { CatalogStrip } from "@/components/landing/catalog-strip";
 import { Hero } from "@/components/landing/hero";
@@ -18,7 +19,15 @@ export const metadata: Metadata = {
 };
 
 export default function LandingPage() {
-  const games = getGamesRepository().getAll();
+  return (
+    <Suspense fallback={<div className="min-h-dvh bg-background" />}>
+      <LandingContent />
+    </Suspense>
+  );
+}
+
+async function LandingContent() {
+  const games = await getGamesRepository().getAll();
   const popular = games.filter((game) => game.popular);
   const featured = (popular.length > 0 ? popular : games).slice(0, 18);
 

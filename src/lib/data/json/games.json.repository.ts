@@ -1,8 +1,5 @@
-import catalog from "@/data/games.json";
 import type { Game } from "@/types/game";
 import { compact, normalizeText, tokenize } from "@/lib/utils/text";
-
-const games = catalog as unknown as Game[];
 
 /**
  * Extra phrasings people actually type. Keys are user wording, values are
@@ -99,107 +96,49 @@ interface SearchTerm {
   game: Game;
 }
 
-const byName = new Map<string, Game>();
-const searchTerms: SearchTerm[] = [];
+export function createGamesRepository(games: Game[]) {
+  const byName = new Map<string, Game>();
+  const searchTerms: SearchTerm[] = [];
 
-/** The same terms with spaces removed, so "gta 5" and "gta5" collide. */
-const compactByName = new Map<string, Game>();
+  /** The same terms with spaces removed, so "gta 5" and "gta5" collide. */
+  const compactByName = new Map<string, Game>();
 
-function register(phrase: string, game: Game) {
-  const normalized = normalizeText(phrase);
-  if (normalized.length === 0) return;
+  function register(phrase: string, game: Game) {
+    const normalized = normalizeText(phrase);
+    if (normalized.length === 0) return;
 
-  if (!byName.has(normalized)) byName.set(normalized, game);
+    if (!byName.has(normalized)) byName.set(normalized, game);
 
-  const squashed = compact(phrase);
-  if(squashed.length >0 && !compactByName.has(squashed)){
-    compactByName.set(squashed, game);
-  }
-  searchTerms.push({ phrase: normalized, game });
-}
-
-for (const game of games) {
-  register(game.name, game);
-  register(game.id, game);
-}
-
-for (const [alias, id] of Object.entries(Game_popular_shorthands)) {
-  const game = games.find((entry) => entry.id === id);
-  if (game) register(alias, game);
-}
-
-// Longest phrase first, so "baldur s gate 3" wins before "gate".
-searchTerms.sort((a, b) => b.phrase.length - a.phrase.length);
-
-function nextWordIsSequel(haystack: string, from: number): boolean {
-  const rest = haystack.slice(from).trimStart();
-  return SEQUEL_TOKENS.has(rest.split(" ")[0] ?? "");
-}
-
-//Finds a game by gluing the user's words together, so "gta 5", "gta5" and "gtav" all match. 
-const MAX_JOINED_WORDS = 4;
-function findByCompactWords(text: string): Game | null {
-  const words = tokenize(text);
-
-  for (let size = MAX_JOINED_WORDS; size >= 1; size -= 1) {
-    for (let start = 0; start + size <= words.length; start += 1) {
-      const joined = words.slice(start, start + size).join("");
-      const game = compactByName.get(joined);
-      if (!game) continue;
-      if (SEQUEL_TOKENS.has(words[start + size] ?? "")) continue;
-
-      return game;
+    const squashed = compact(phrase);
+    if (squashed.length > 0 && !compactByName.has(squashed)) {
+      compactByName.set(squashed, game);
     }
+    searchTerms.push({ phrase: normalized, game });
   }
 
-  return null;
-}
+  for (const game of games) {
+    register(game.name, game);
+    register(game.id, game);
+  }
 
-export const jsonGamesRepository = {
-  getAll(): Game[] {
-    return games;
-  },
+  for (const [alias, id] of Object.entries(Game_popular_shorthands)) {
+    const game = games.find((entry) => entry.id === id);
+    if (game) register(alias, game);
+  }
 
-  findByName(name: string): Game | null {
-    return byName.get(normalizeText(name)) ?? null;
-  },
+  // Longest phrase first, so "baldur s gate 3" wins before "gate".
+  searchTerms.sort((a, b) => b.phrase.length - a.phrase.length);
 
-  /** First game whose name/id/alias appears as whole words in `text`. */
-  findFirstInText(text: string): Game | null {
-    const haystack = ` ${normalizeText(text)} `;
+  function nextWordIsSequel(haystack: string, from: number): boolean {
+    const rest = haystack.slice(from).trimStart();
+    return SEQUEL_TOKENS.has(rest.split(" ")[0] ?? "");
+  }
 
-    for (const term of searchTerms) {
-      const at = haystack.indexOf(` ${term.phrase} `);
-      if (at === -1) continue;
-      if (nextWordIsSequel(haystack, at + term.phrase.length + 2)) continue;
-
-      return term.game;
-    }
-
-    return findByCompactWords(text);
-  },
-
-   /**
-   * Every game whose name/id/alias appears as whole words in `text`.
-   * Same rules as findFirstInText, but collects all matches instead of
-   * stopping at the first — so a query naming two games excludes both.
-   */
-  findAllInText(text: string): Game[] {
-    const haystack = ` ${normalizeText(text)} `;
-    const found = new Map<string, Game>();
-
-    for (const term of searchTerms) {
-      const at = haystack.indexOf(` ${term.phrase} `);
-      if (at === -1) continue;
-      if (nextWordIsSequel(haystack, at + term.phrase.length + 2)) continue;
-
-      // A game can match via name and id — keep the first, skip repeats.
-      if (!found.has(term.game.id)) found.set(term.game.id, term.game);
-    }
-
-    // Mirror of findByCompactWords without the early return, so "gta5" and
-    // "portal2" are caught too. Kept inline to leave findFirstInText alone.
+  //Finds a game by gluing the user's words together, so "gta 5", "gta5" and "gtav" all match.
+  const MAX_JOINED_WORDS = 4;
+  function findByCompactWords(text: string): Game | null {
     const words = tokenize(text);
+
     for (let size = MAX_JOINED_WORDS; size >= 1; size -= 1) {
       for (let start = 0; start + size <= words.length; start += 1) {
         const joined = words.slice(start, start + size).join("");
@@ -207,10 +146,70 @@ export const jsonGamesRepository = {
         if (!game) continue;
         if (SEQUEL_TOKENS.has(words[start + size] ?? "")) continue;
 
-        if (!found.has(game.id)) found.set(game.id, game);
+        return game;
       }
     }
 
-    return [...found.values()];
-  },
-};
+    return null;
+  }
+
+  return {
+    getAll(): Game[] {
+      return games;
+    },
+
+    findByName(name: string): Game | null {
+      return byName.get(normalizeText(name)) ?? null;
+    },
+
+    /** First game whose name/id/alias appears as whole words in `text`. */
+    findFirstInText(text: string): Game | null {
+      const haystack = ` ${normalizeText(text)} `;
+
+      for (const term of searchTerms) {
+        const at = haystack.indexOf(` ${term.phrase} `);
+        if (at === -1) continue;
+        if (nextWordIsSequel(haystack, at + term.phrase.length + 2)) continue;
+
+        return term.game;
+      }
+
+      return findByCompactWords(text);
+    },
+
+   /**
+   * Every game whose name/id/alias appears as whole words in `text`.
+   * Same rules as findFirstInText, but collects all matches instead of
+   * stopping at the first — so a query naming two games excludes both.
+   */
+    findAllInText(text: string): Game[] {
+      const haystack = ` ${normalizeText(text)} `;
+      const found = new Map<string, Game>();
+
+      for (const term of searchTerms) {
+        const at = haystack.indexOf(` ${term.phrase} `);
+        if (at === -1) continue;
+        if (nextWordIsSequel(haystack, at + term.phrase.length + 2)) continue;
+
+        // A game can match via name and id — keep the first, skip repeats.
+        if (!found.has(term.game.id)) found.set(term.game.id, term.game);
+      }
+
+      // Mirror of findByCompactWords without the early return, so "gta5" and
+      // "portal2" are caught too. Kept inline to leave findFirstInText alone.
+      const words = tokenize(text);
+      for (let size = MAX_JOINED_WORDS; size >= 1; size -= 1) {
+        for (let start = 0; start + size <= words.length; start += 1) {
+          const joined = words.slice(start, start + size).join("");
+          const game = compactByName.get(joined);
+          if (!game) continue;
+          if (SEQUEL_TOKENS.has(words[start + size] ?? "")) continue;
+
+          if (!found.has(game.id)) found.set(game.id, game);
+        }
+      }
+
+      return [...found.values()];
+    },
+  };
+}

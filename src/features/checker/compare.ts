@@ -1,4 +1,4 @@
-import type { Game, CheckableGame, GameSpecBlock } from "@/types/game";
+import type { CheckableGame, GameSpecBlock } from "@/types/game";
 import type { UserPcSpecs } from "@/types/pc";
 import type { TieredField } from "@/types/tier";
 import { getTiersRepository } from "@/lib/data/tiers.repository";
@@ -131,11 +131,11 @@ function requiredTextFor(field: SpecField, block: GameSpecBlock): string {
   return formatNumber(block.storageGB, "GB");
 }
 
-function checkField(
+async function checkField(
   field: SpecField,
   specs: UserPcSpecs,
   block: GameSpecBlock,
-): SpecCheck {
+): Promise<SpecCheck> {
   const requiredValue = requiredTextFor(field, block);
   const base = { field, label: LABELS[field], requiredValue };
 
@@ -161,8 +161,10 @@ function checkField(
   // (the array is typed SpecField[]), so we state the fact here.
   const tiered = field as TieredField;
   const tiers = getTiersRepository();
-  const userTier = tiers.tierOf(tiered, userValue);
-  const requiredTier = tiers.requiredTierOf(tiered, requiredValue);
+  const [userTier, requiredTier] = await Promise.all([
+    tiers.tierOf(tiered, userValue),
+    tiers.requiredTierOf(tiered, requiredValue),
+  ]);
 
   // Both sides ranked: this is a real comparison, not a text match.
   if (userTier !== null && requiredTier !== null) {
@@ -187,9 +189,11 @@ function checkField(
   };
 }
 
-function runChecks(specs: UserPcSpecs, block: GameSpecBlock): SpecCheck[] {
-  return [...TEXT_FIELDS, ...NUMERIC_FIELDS].map((field) =>
-    checkField(field, specs, block),
+async function runChecks(specs: UserPcSpecs, block: GameSpecBlock): Promise<SpecCheck[]> {
+  return Promise.all(
+    [...TEXT_FIELDS, ...NUMERIC_FIELDS].map((field) =>
+      checkField(field, specs, block),
+    ),
   );
 }
 
@@ -229,10 +233,15 @@ export function countProvidedSpecs(specs: UserPcSpecs): number {
  * Compare what the user said against what the catalog lists.
  * Pure function: same inputs always produce the same output.
  */
-export function compareRequirements(specs: UserPcSpecs, game: CheckableGame): CompareResult {
-  const minimum = runChecks(specs, game.requirements.minimum);
+export async function compareRequirements(
+  specs: UserPcSpecs,
+  game: CheckableGame,
+): Promise<CompareResult> {
+  const minimum = await runChecks(specs, game.requirements.minimum);
   const recommendedBlock = game.requirements.recommended;
-  const recommended = recommendedBlock ? runChecks(specs, recommendedBlock) : [];
+  const recommended = recommendedBlock
+    ? await runChecks(specs, recommendedBlock)
+    : [];
 
   return {
     game,
