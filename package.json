@@ -6,6 +6,10 @@
     "dev": "next dev",
     "build": "next build",
     "start": "next start",
+    "db:generate": "prisma generate",
+    "db:migrate": "prisma migrate dev",
+    "db:deploy": "prisma migrate deploy",
+    "db:seed": "tsx --env-file=.env scripts/seed.ts",
     "lint": "eslint",
     "embed:smoke": "tsx --env-file=.env scripts/smoke-embed.ts",
     "embed:generate": "tsx --env-file=.env scripts/generate-embeddings.ts",
@@ -14,8 +18,10 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@prisma/client": "^6.19.3",
     "next": "16.4.3",
     "npm": "^11.21.2",
+    "prisma": "^6.19.3",
     "react": "19.3.0",
     "react-dom": "19.3.0",
     "zod": "^4.6.7"

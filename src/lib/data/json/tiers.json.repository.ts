@@ -1,5 +1,3 @@
-import cpuTiers from "@/data/cpu-tiers.json";
-import gpuTiers from "@/data/gpu-tiers.json";
 import type { ChipTierTable, TieredField } from "@/types/tier";
 import { normalizeText } from "@/lib/utils/text";
 
@@ -83,10 +81,11 @@ function buildIndex(raw: ChipTierTable): TierIndex {
   return { tierOfKey, keys };
 }
 
-const indexes: Record<TieredField, TierIndex> = {
-  cpu: buildIndex(cpuTiers as unknown as ChipTierTable),
-  gpu: buildIndex(gpuTiers as unknown as ChipTierTable),
-};
+export function createTiersRepository(tables: Record<TieredField, ChipTierTable>) {
+  const indexes: Record<TieredField, TierIndex> = {
+    cpu: buildIndex(tables.cpu),
+    gpu: buildIndex(tables.gpu),
+  };
 
 /**
  * Rank of a single chip name, or null when the text names no chip we know.
@@ -145,14 +144,15 @@ function rankOfRequirement(index: TierIndex, requirement: string): number | null
   return ranks.length === 0 ? null : Math.min(...ranks);
 }
 
-export const jsonTiersRepository = {
-  /** Rank of the chip the user typed. */
-  tierOf(field: TieredField, chipName: string): number | null {
-    return rankOf(indexes[field], chipName);
-  },
+  return {
+    /** Rank of the chip the user typed. */
+    tierOf(field: TieredField, chipName: string): number | null {
+      return rankOf(indexes[field], chipName);
+    },
 
-  /** Rank of the bar the catalog sets for this field. */
-  requiredTierOf(field: TieredField, requirement: string): number | null {
-    return rankOfRequirement(indexes[field], requirement);
-  },
-};
+    /** Rank of the bar the catalog sets for this field. */
+    requiredTierOf(field: TieredField, requirement: string): number | null {
+      return rankOfRequirement(indexes[field], requirement);
+    },
+  };
+}

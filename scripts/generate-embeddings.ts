@@ -82,7 +82,7 @@ async function embedWithRetry(text: string): Promise<number[]> {
 async function main() {
   const { model } = googleEmbeddingConfig();
   const taskType = EMBEDDING_TASK_TYPES.document;
-  const games = getGamesRepository().getAll();
+  const games = await getGamesRepository().getAll();
 
   const existing = readExisting();   //check if emeding file already exist or not , also check if corrupt, missing or unreadable 
   const reusable = existing !== null && matchesConfig(existing, model, taskType);   //old file is resuable or not 

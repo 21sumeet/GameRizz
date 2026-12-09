@@ -49,10 +49,13 @@ export async function POST(request: Request) {
  * 4. nothing anywhere -> say so, no verdict.
  */
 async function buildReply(message: string, history: ChatHistory[] = [],): Promise<ChatReply> {
-  const current = parseQuery(message);
-  const {game : carriedGame , specs : carriedSpecs} = resolveContext(
-    history.filter((turn)=> turn.role ==="user").map((turn)=> turn.content)
-  );
+  const userTurns = history
+    .filter((turn) => turn.role === "user")
+    .map((turn) => turn.content);
+  const [current, { game: carriedGame, specs: carriedSpecs }] = await Promise.all([
+    parseQuery(message),
+    resolveContext(userTurns),
+  ]);
 
   const specs = {...carriedSpecs, ...current.specs};
   const {unresolved} = current;
@@ -102,7 +105,7 @@ async function buildReply(message: string, history: ChatHistory[] = [],): Promis
   // Door 2: named but not placeable ("i5" with no number, or a chip not in our
   // table). "mismatch" is exactly that case - checkField only uses it when the
   // chip could not be ranked AND its wording is not one the catalog lists.
-  const result = compareRequirements(specs, game);
+  const result = await compareRequirements(specs, game);
   const unpinned = [
     ...new Set([
       ...unresolved,
