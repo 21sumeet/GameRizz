@@ -54,7 +54,7 @@ async function LandingContent() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/" className={buttonClassNames("primary")}>
+              <Link href="/chat" className={buttonClassNames("primary")}>
                 Open chat
               </Link>
               <Link href="/recommend" className={buttonClassNames("secondary")}>

@@ -1,7 +1,7 @@
 import { ChatWindow } from "@/features/chat/components/chat-window";
 import { APP_TAGLINE } from "@/config/constants";
 
-export default function Home() {
+export default function ChatPage() {
   return (
     <div className="flex flex-1 flex-col gap-6">
       <div>

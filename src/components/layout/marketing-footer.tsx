@@ -6,7 +6,7 @@ const COLUMNS = [
   {
     title: "App",
     links: [
-      { href: "/", label: "Chat" },
+      { href: "/chat", label: "Chat" },
       { href: "/recommend", label: "Recommend" },
     ],
   },

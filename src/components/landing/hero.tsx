@@ -37,7 +37,7 @@ export function Hero({ gameCount }: { gameCount: number }) {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/" className={buttonClassNames("primary")}>
+            <Link href="/chat" className={buttonClassNames("primary")}>
               Check my PC
             </Link>
             <Link href="/recommend" className={buttonClassNames("secondary")}>

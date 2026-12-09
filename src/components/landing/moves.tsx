@@ -78,7 +78,7 @@ export function Moves() {
           </ul>
 
           <Link
-            href="/"
+            href="/chat"
             className="mt-6 inline-block text-xs text-primary transition hover:brightness-110"
           >
             Run it on your own specs →

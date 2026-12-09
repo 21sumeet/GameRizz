@@ -4,9 +4,9 @@ import { buttonClassNames } from "@/components/ui/button";
 import { APP_NAME } from "@/config/constants";
 
 const ROUTE_LINKS = [
-  {href:"/" , label : "Checker"},
-  {href: "/recommend", label: "Recommender"},
-] as const
+  { href: "/chat", label: "Checker" },
+  { href: "/recommend", label: "Recommender" },
+] as const;
 const SECTION_LINKS = [
   { href: "#how-it-works", label: "How it works" },
   { href: "#catalog", label: "Catalog" },
@@ -17,7 +17,7 @@ export function MarketingNav() {
     <header className="sticky top-0 z-20 border-b border-border bg-background/85 backdrop-blur">
       <div className="mx-auto flex w-full max-w-6xl items-center justify-between gap-6 px-4 py-4 sm:px-6">
         <Link
-          href="/landing"
+          href="/"
           className="text-lg font-bold tracking-tight text-foreground"
         >
           {APP_NAME}
@@ -38,7 +38,7 @@ export function MarketingNav() {
         </nav>
 
         <Link
-          href="/"
+          href="/chat"
           className={buttonClassNames("secondary", "px-3 py-1.5 text-xs")}
         >
           Open chat
