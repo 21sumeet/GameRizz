@@ -18,6 +18,7 @@
     "test:run": "vitest run"
   },
   "dependencies": {
+    "@clerk/nextjs": "^7.12.4",
     "@prisma/client": "^6.19.3",
     "next": "16.4.3",
     "npm": "^11.21.2",
