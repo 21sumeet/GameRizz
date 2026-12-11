@@ -2,7 +2,6 @@
 
 import { Show, SignInButton, useUser } from "@clerk/nextjs";
 import { useEffect } from "react";
-
 import { buttonClassNames } from "@/components/ui/button";
 
 /**
@@ -16,6 +15,10 @@ export function AuthControls() {
     if (isSignedIn && user) {
       console.log("Clerk user id:", user.id);
     }
+    // Fire-and-forget: the route reads the session and upserts the user.
+    void fetch("/api/users", { method: "POST" }).catch((error) => {
+      console.error("Failed to sync user:", error);
+    });
   }, [isSignedIn, user]);
 
   return (

@@ -37,3 +37,11 @@ model HardwareTier {
   @@unique([field, name])
   @@index([field])
 }
+
+model User {
+  id  String  @id //clerk user_id
+  name String ?
+  email  String? @unique
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+}
