@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-
+import { useAuthGuard } from "@/components/auth/use-auth-guard";
 import { ChatBubble } from "./chat-bubble";
 import { ChatInput } from "./chat-input";
 import { getReply } from "../service";
@@ -32,6 +32,7 @@ export function ChatWindow() {
   const [messages, setMessages] = useState<ChatMessage[]>([GREETING]);
   const [isThinking, setIsThinking] = useState(false);
   const scrollRef = useRef<HTMLDivElement>(null);
+  const { requireAuth } = useAuthGuard();
 
   // Keep the newest message in view as the conversation grows.
   useEffect(() => {
@@ -42,6 +43,9 @@ export function ChatWindow() {
   }, [messages, isThinking]);
 
   async function handleSend(text: string) {
+    // Signed-out visitors get a toast instead of an answer. Stops here, so no
+    // placeholder bubble is added and no request is sent.
+    if (!requireAuth()) return;
     const history = toHistory(messages);
     setMessages((current) => [
       ...current,

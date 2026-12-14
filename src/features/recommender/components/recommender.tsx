@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { MAX_INPUT_CHARS } from "@/config/constants";
-
+import { useAuthGuard } from "@/components/auth/use-auth-guard";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { GameCard } from "./game-card";
@@ -23,8 +23,10 @@ export function Recommender() {
   const [results, setResults] = useState<Recommendation[]>([]);
   const [errorMessage, setErrorMessage] = useState("");
   const [status, setStatus] = useState<Status>("idle");
+  const { requireAuth } = useAuthGuard();
 
   async function handleSubmit(raw: string) {
+    if (!requireAuth()) return;
     const query = raw.trim();
     if (!query) return;
 

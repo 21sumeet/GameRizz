@@ -1,3 +1,5 @@
+import { auth } from "@clerk/nextjs/server";
+import { SIGN_IN_REQUIRED_MESSAGE } from "@/config/constants";
 import { chatComplete } from "@/lib/ai/client";
 import { CHECKER_PROMPT, SYSTEM_PROMPT } from "@/features/chat/persona";
 import { hasAnySpec, parseQuery , resolveContext} from "@/features/chat/spec-parser";
@@ -17,6 +19,14 @@ interface ChatReply {
 }
 
 export async function POST(request: Request) {
+  // Only signed-in visitors may use the assistant. The page also checks this,
+  // but anyone can call this URL directly, so the server must check as well.
+  // Done before reading the body, so strangers cannot probe it or cost us AI time.
+  const {userId} = await auth();
+  if (!userId) {
+    return Response.json({ error: SIGN_IN_REQUIRED_MESSAGE }, { status: 401 });
+  }
+
   const body = chatRequestSchema.safeParse(
     await request.json().catch(() => null),
   );

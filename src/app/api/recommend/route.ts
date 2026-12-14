@@ -1,9 +1,16 @@
+import { auth } from "@clerk/nextjs/server";
 import { recommendGames } from "@/features/recommender/service";
 import { recommendRequestSchema } from "@/features/recommender/schemas";
 import { validationError } from "@/lib/api/validation";
 import type { RecommendResponse } from "@/features/recommender/types";
+import { SIGN_IN_REQUIRED_MESSAGE } from "@/config/constants";
 
 export async function POST(request: Request) {
+
+  const { userId } = await auth();
+  if (!userId) {
+    return Response.json({ error: SIGN_IN_REQUIRED_MESSAGE }, { status: 401 });
+  }
   const body = recommendRequestSchema.safeParse(
     await request.json().catch(() => null),
   );

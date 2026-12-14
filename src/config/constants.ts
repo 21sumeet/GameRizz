@@ -51,3 +51,6 @@ export const STEAM_MAX_ATTEMPTS = 3;
 
 /** How long a Steam lookup stays warm in memory (per server process). */
 export const STEAM_CACHE_TTL_MS = 6 * 60 * 60 * 1000;
+
+/** Shown to a visitor who tries to use a feature that needs an account. */
+export const SIGN_IN_REQUIRED_MESSAGE = "Sign in to use this feature.";
