@@ -1,5 +1,4 @@
-import Link from "next/link";
-
+import { GatedLink } from "@/components/auth/gated-link";
 import { buttonClassNames } from "@/components/ui/button";
 
 /** Real checker output for Cyberpunk 2077 on an i5-12400 / RTX 3050 / 16GB rig. */
@@ -37,12 +36,15 @@ export function Hero({ gameCount }: { gameCount: number }) {
           </p>
 
           <div className="mt-9 flex flex-wrap items-center gap-3">
-            <Link href="/chat" className={buttonClassNames("primary")}>
+            <GatedLink href="/chat" className={buttonClassNames("primary")}>
               Check my PC
-            </Link>
-            <Link href="/recommend" className={buttonClassNames("secondary")}>
+            </GatedLink>
+            <GatedLink
+              href="/recommend"
+              className={buttonClassNames("secondary")}
+            >
               What should I play?
-            </Link>
+            </GatedLink>
           </div>
 
           <dl className="mt-12 flex flex-wrap gap-x-10 gap-y-4 border-t border-border pt-6 text-sm">

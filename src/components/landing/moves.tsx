@@ -1,4 +1,4 @@
-import Link from "next/link";
+import { GatedLink } from "@/components/auth/gated-link";
 
 import { SectionHeading } from "./section-heading";
 
@@ -77,12 +77,12 @@ export function Moves() {
             ))}
           </ul>
 
-          <Link
+          <GatedLink
             href="/chat"
             className="mt-6 inline-block text-xs text-primary transition hover:brightness-110"
           >
             Run it on your own specs →
-          </Link>
+          </GatedLink>
         </div>
 
         <div id="recommender" className="bg-surface p-6 lg:col-span-2 sm:p-8">
@@ -103,12 +103,12 @@ export function Moves() {
             ))}
           </ul>
 
-          <Link
+          <GatedLink
             href="/recommend"
             className="mt-6 inline-block text-xs text-primary transition hover:brightness-110"
           >
             Describe your taste →
-          </Link>
+          </GatedLink>
         </div>
       </div>
     </section>

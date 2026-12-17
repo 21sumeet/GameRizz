@@ -2,6 +2,7 @@
 
 import { useAuth, useClerk } from "@clerk/nextjs";
 import { useCallback } from "react";
+
 import { useToast } from "@/components/ui/toast";
 import { SIGN_IN_REQUIRED_MESSAGE } from "@/config/constants";
 
@@ -11,14 +12,17 @@ import { SIGN_IN_REQUIRED_MESSAGE } from "@/config/constants";
  * Ask it with requireAuth(). It replies true when the visitor is signed in.
  * When they are not, it shows a toast inviting them to sign in, then replies
  * false so the caller can stop.
+ *
+ * It also hands back the raw Clerk state. A click handler has to choose between
+ * "block them" and "let them through", and it cannot do that unless it can tell
+ * "signed out" apart from "still loading".
  */
+export function useAuthGuard() {
+  const { isLoaded, isSignedIn } = useAuth();
+  const { openSignIn } = useClerk();
+  const { showToast } = useToast();
 
-export function useAuthGuard(){
-    const {isLoaded, isSignedIn} = useAuth();
-    const {openSignIn} = useClerk();
-    const {showToast} = useToast();
-
-    const requireAuth = useCallback(() => {
+  const requireAuth = useCallback(() => {
     if (isSignedIn) return true;
 
     // Clerk is still waking up, so we genuinely do not know yet.
@@ -33,5 +37,5 @@ export function useAuthGuard(){
     return false;
   }, [isLoaded, isSignedIn, openSignIn, showToast]);
 
-  return { requireAuth };
+  return { requireAuth, isLoaded, isSignedIn: Boolean(isSignedIn) };
 }

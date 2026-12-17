@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
-import Link from "next/link";
 import { Suspense } from "react";
 
+import { GatedLink } from "@/components/auth/gated-link";
 import { CatalogStrip } from "@/components/landing/catalog-strip";
 import { Hero } from "@/components/landing/hero";
 import { HowItWorks } from "@/components/landing/how-it-works";
@@ -54,12 +54,15 @@ async function LandingContent() {
               </p>
             </div>
             <div className="flex flex-wrap gap-3">
-              <Link href="/chat" className={buttonClassNames("primary")}>
+              <GatedLink href="/chat" className={buttonClassNames("primary")}>
                 Open chat
-              </Link>
-              <Link href="/recommend" className={buttonClassNames("secondary")}>
+              </GatedLink>
+              <GatedLink
+                href="/recommend"
+                className={buttonClassNames("secondary")}
+              >
                 Get recommendations
-              </Link>
+              </GatedLink>
             </div>
           </div>
         </section>

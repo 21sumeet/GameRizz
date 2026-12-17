@@ -1,5 +1,6 @@
 import Link from "next/link";
 
+import { GatedLink } from "@/components/auth/gated-link";
 import { AuthControls } from "@/components/layout/auth-controls";
 import { buttonClassNames } from "@/components/ui/button";
 import { APP_NAME } from "@/config/constants";
@@ -27,9 +28,9 @@ export function MarketingNav() {
 
         <nav className="hidden items-center gap-7 text-sm text-muted md:flex">
           {ROUTE_LINKS.map(({href, label})=>(
-            <Link key={href} href={href} className="transition hover:text-primary">
+            <GatedLink key={href} href={href} className="transition hover:text-primary">
               {label}
-            </Link>
+            </GatedLink>
           ))}
           {SECTION_LINKS.map(({ href, label }) => (
             <a key={href} href={href} className="transition hover:text-primary">
@@ -40,12 +41,12 @@ export function MarketingNav() {
 
         <div className="flex items-center gap-3">
           <AuthControls />
-          <Link
+          <GatedLink
             href="/chat"
             className={buttonClassNames("secondary", "px-3 py-1.5 text-xs")}
           >
             Open chat
-          </Link>
+          </GatedLink>
         </div>
       </div>
     </header>
