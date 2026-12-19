@@ -32,7 +32,7 @@ const ToastContext = createContext<ToastContextValue | null>(null);
 const TOAST_DURATION_MS = 5000;
 
 /**
- * Remembers the toasts that are currently visible and draws them, bottom centre.
+ * Remembers the toasts that are currently visible and draws them, top right.
  * It sits high in the tree so any screen below it can call useToast().
  */
 export function ToastProvider({ children }: { children: ReactNode }) {
@@ -68,13 +68,13 @@ export function ToastProvider({ children }: { children: ReactNode }) {
       {/* aria-live tells screen readers to announce a message when it appears. */}
       <div
         aria-live="polite"
-        className="pointer-events-none fixed inset-x-0 bottom-6 z-50 flex flex-col items-center gap-2 px-4"
+        className="pointer-events-none fixed top-6 right-4 left-4 z-50 flex flex-col items-end gap-2 sm:right-6 sm:left-auto"
       >
         {toasts.map((toast) => (
           <div
             key={toast.id}
             role="status"
-            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-theme border border-border bg-surface px-4 py-3 text-sm text-foreground shadow-lg"
+            className="pointer-events-auto flex w-full max-w-md items-center justify-between gap-3 rounded-theme border border-danger bg-surface px-4 py-3 text-sm text-foreground shadow-lg"
           >
             <span>{toast.message}</span>
             {toast.action ? (
