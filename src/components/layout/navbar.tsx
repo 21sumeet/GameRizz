@@ -6,7 +6,7 @@ import { usePathname } from "next/navigation";
 import { APP_NAME } from "@/config/constants";
 
 const LINKS = [
-  { href: "/", label: "Chat" },
+  { href: "/chat", label: "Chat" },
   { href: "/recommend", label: "Recommend" },
 ] as const;
 

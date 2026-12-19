@@ -1,23 +1,27 @@
 import Link from "next/link";
 
+import { GatedLink } from "@/components/auth/gated-link";
 import { APP_NAME } from "@/config/constants";
 
 const COLUMNS = [
   {
     title: "App",
     links: [
-      { href: "/", label: "Chat" },
-      { href: "/recommend", label: "Recommend" },
+      // These two need an account, so they go through the gated link.
+      { href: "/chat", label: "Chat", gated: true },
+      { href: "/recommend", label: "Recommend", gated: true },
     ],
   },
   {
     title: "This page",
     links: [
-      { href: "#how-it-works", label: "How it works" },
-      { href: "#catalog", label: "Catalog" },
+      { href: "#how-it-works", label: "How it works", gated: false },
+      { href: "#catalog", label: "Catalog", gated: false },
     ],
   },
 ] as const;
+
+const LINK_CLASS = "text-foreground/80 transition hover:text-primary";
 
 export function MarketingFooter() {
   return (
@@ -41,14 +45,17 @@ export function MarketingFooter() {
                 {title}
               </p>
               <ul className="mt-4 space-y-2 text-sm">
-                {links.map(({ href, label }) => (
+                {links.map(({ href, label, gated }) => (
                   <li key={href}>
-                    <Link
-                      href={href}
-                      className="text-foreground/80 transition hover:text-primary"
-                    >
-                      {label}
-                    </Link>
+                    {gated ? (
+                      <GatedLink href={href} className={LINK_CLASS}>
+                        {label}
+                      </GatedLink>
+                    ) : (
+                      <Link href={href} className={LINK_CLASS}>
+                        {label}
+                      </Link>
+                    )}
                   </li>
                 ))}
               </ul>
